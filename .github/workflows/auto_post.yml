@@ -21,12 +21,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install FFmpeg, Chrome, Xvfb & Japanese Fonts
+      - uses: browser-actions/setup-chrome@v1
+      - name: Install FFmpeg, Xvfb & Japanese Fonts
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg xvfb fonts-noto-cjk wget
-          wget -q https://google.com
-          sudo apt-get install -y ./google-chrome-stable_current_amd64.deb
+          sudo apt-get install -y ffmpeg xvfb fonts-noto-cjk
           pip install requests
       - name: Run 3D Reel Builder & IG Publisher
         env:
