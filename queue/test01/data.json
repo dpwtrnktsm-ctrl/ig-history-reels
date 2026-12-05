@@ -1,1 +1,36 @@
-{"caption":"古代ローマのコンクリートは、火山灰と石灰を混ぜた特別な材料でできていました。海水に触れると逆に強くなり、小さなヒビは石灰が反応して自然にふさがると考えられています。だからパンテオンのような建物が約2000年たった今も残っているんです。現代のコンクリートより長持ちする古代の技術、すごいですよね。あとで見返せるように保存してね！ #歴史 #世界史 #古代ローマ #雑学 #人類の歴史","scenes":[{"image_prompt":"A majestic ancient Roman concrete dome like the Pantheon still standing intact after 2000 years in a miniature ancient Rome diorama, tiny voxel Roman citizens looking up in awe, golden sunset, 3D voxel art style, blocky pixel characters, isometric miniature diorama, vibrant cinematic lighting, high detail, vertical 9:16","scene":1,"se":"bottom1","subtitle":"2000年も残る建物"},{"image_prompt":"Tiny voxel Roman workers mixing volcanic ash, lime and rubble in wooden buckets beside a volcano, building ancient concrete in a miniature construction site diorama, 3D voxel art style, blocky pixel characters, isometric miniature diorama, vibrant cinematic lighting, high detail, vertical 9:16","scene":2,"se":"rockbrake","subtitle":"秘密は火山灰だった"},{"image_prompt":"An ancient Roman harbor pier made of concrete standing in seawater, waves splashing against it and growing stronger, tiny voxel Roman ships nearby, miniature coastal diorama, 3D voxel art style, blocky pixel characters, isometric miniature diorama, vibrant cinematic lighting, high detail, vertical 9:16","scene":3,"se":"kawa","subtitle":"海水で強くなる！？"},{"image_prompt":"A close-up cross-section of ancient Roman concrete with a small crack slowly sealing itself with white lime clasts, tiny voxel Roman engineer watching in amazement, miniature diorama, 3D voxel art style, blocky pixel characters, isometric miniature diorama, vibrant cinematic lighting, high detail, vertical 9:16","scene":4,"se":"rocknihibi","subtitle":"ヒビが勝手に直る！"},{"image_prompt":"Modern voxel scientists in lab coats examining a block of ancient Roman concrete under bright laboratory lights, an intact Roman building visible through the window, miniature diorama, 3D voxel art style, blocky pixel characters, isometric miniature diorama, vibrant cinematic lighting, high detail, vertical 9:16","scene":5,"se":"bottom2","subtitle":"現代科学も驚いた"}],"title":"ローマの建物が崩れない理由"}
+{
+  "caption": "古代ローマのコンクリートは、火山灰と石灰を混ぜた特別な材料でできていました。海水に触れると逆に強くなり、小さなヒビは石灰が反応して自然にふさがると考えられています。だからパンテオンのような建物が約2000年たった今も残っているんです。現代のコンクリートより長持ちする古代の技術、すごいですよね。あとで見返せるように保存してね！ #歴史 #世界史 #古代ローマ #雑学 #人類の歴史",
+  "scenes": [
+    {
+      "image_prompt": "An ancient Roman concrete dome building in a cute block-toy city, the main character, a tiny Roman citizen, raises both arms high and jumps up in amazement in front of the dome, chunky blocky toy voxel character with square head and simple pixel dot eyes, LEGO-style studded plastic block floor and walls, eye-level medium shot, soft pastel matte plastic texture, bright even studio lighting, smooth cute 3D animation, vertical 9:16",
+      "scene": 1,
+      "se": "bottom1",
+      "subtitle": "2000年も残る建物"
+    },
+    {
+      "image_prompt": "A block-toy construction site beside a small volcano, the main character, a tiny Roman worker, stirs a bucket of volcanic ash and lime hard with a wooden stick and nods proudly, chunky blocky toy voxel character with square head and simple pixel dot eyes, LEGO-style studded plastic block floor and walls, eye-level medium shot, soft pastel matte plastic texture, bright even studio lighting, smooth cute 3D animation, vertical 9:16",
+      "scene": 2,
+      "se": "rockbrake",
+      "subtitle": "秘密は火山灰だった"
+    },
+    {
+      "image_prompt": "A block-toy Roman harbor with a concrete pier and a small ship, the main character, a tiny Roman sailor, waves both arms and points at the pier as waves splash against it, chunky blocky toy voxel character with square head and simple pixel dot eyes, LEGO-style studded plastic block floor and walls, eye-level medium shot, soft pastel matte plastic texture, bright even studio lighting, smooth cute 3D animation, vertical 9:16",
+      "scene": 3,
+      "se": "kawa",
+      "subtitle": "海水で強くなる！？"
+    },
+    {
+      "image_prompt": "A close view of a cracked block-toy concrete block, the main character, a tiny Roman engineer, taps the crack with a small hammer then throws both hands up in surprise as the crack seals itself, chunky blocky toy voxel character with square head and simple pixel dot eyes, LEGO-style studded plastic block floor and walls, eye-level medium shot, soft pastel matte plastic texture, bright even studio lighting, smooth cute 3D animation, vertical 9:16",
+      "scene": 4,
+      "se": "rocknihibi",
+      "subtitle": "ヒビが勝手に直る！"
+    },
+    {
+      "image_prompt": "A block-toy laboratory with an ancient Roman building visible through the window, the main character, a modern scientist in a lab coat, holds a magnifying glass over a Roman concrete block and jumps in amazement, chunky blocky toy voxel character with square head and simple pixel dot eyes, LEGO-style studded plastic block floor and walls, eye-level medium shot, soft pastel matte plastic texture, bright even studio lighting, smooth cute 3D animation, vertical 9:16",
+      "scene": 5,
+      "se": "bottom2",
+      "subtitle": "現代科学も驚いた"
+    }
+  ],
+  "title": "ローマの建物が崩れない理由"
+}

@@ -1,4 +1,4 @@
-# 人類の歴史リール制作ルール（文字＆効果音モデル）
+# 人類の歴史リール制作ルール（ブロック玩具アニメモデル）
 
 ## 基本仕様
 - ジャンル：人類の歴史（意外と知らない雑学、文明の進化、歴史のターニングポイント）
@@ -6,10 +6,10 @@
 - 音声：ナレーションなし（画面の字幕テキストと効果音・BGMのみでテンポよく見せる構成）
 - 重複禁止：`published/` および `queue/` フォルダ内の過去テーマと被らないこと。
 
-## ビジュアル統一ルール
-すべてのシーンを「ボクセルアート（立体ドット絵・マイクラ風）のミニチュア世界」で統一する。
-英語プロンプトには必ず以下を含める：
-`3D voxel art style, blocky pixel characters, isometric miniature diorama, vibrant cinematic lighting, high detail, vertical 9:16`
+## ビジュアル＆アニメーション統一ルール
+すべてのシーンを「レゴブロック風のポッチがある床・壁と、四角い頭身のブロック玩具キャラクターが動く可愛い3Dアニメ」で統一する。
+`image_prompt`（AI動画生成用プロンプト）には、**「主役キャラクターの具体的な動き（例：両腕を上げる、走る、道具を振る、驚いて飛び跳ねる等）」**を必ず英語で記述し、末尾に以下の呪文をそのまま含めること：
+`chunky blocky toy voxel character with square head and simple pixel dot eyes, LEGO-style studded plastic block floor and walls, eye-level medium shot, soft pastel matte plastic texture, bright even studio lighting, smooth cute 3D animation, vertical 9:16`
 
 ## 効果音（se）の指定ルール
 各シーンの映像・内容に最も合う効果音を、以下のリスト（`assets/se_〇〇.mp3` として実在するファイル名）の中から1つ選び、`"se"` の値として指定すること。リスト以外の名前は絶対に使わないこと：
