@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1080px; height: 1920px; overflow: hidden;
+    background: #87CEEB; font-family: "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
+  }
+  canvas { display: block; width: 1080px; height: 1920px; }
+  /* 上部 RPG風ステータス＆クエストUI */
+  #top-ui {
+    position: absolute; top: 75px; left: 40px; right: 40px;
+    display: flex; flex-direction: column; gap: 14px; pointer-events: none;
+  }
+  .rpg-row { display: flex; gap: 16px; }
+  .rpg-box {
+    flex: 1; background: rgba(20, 28, 48, 0.92);
+    border: 5px solid #e2c275; border-radius: 14px;
+    padding: 16px 22px; color: #fff;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+  }
+  .rpg-label { font-size: 24px; color: #ffd700; font-weight: bold; letter-spacing: 2px; }
+  .rpg-val { font-size: 44px; font-weight: 900; margin-top: 4px; }
+  .quest-box {
+    background: rgba(20, 28, 48, 0.92);
+    border: 5px solid #e2c275; border-radius: 14px;
+    padding: 14px 22px; color: #fff; font-size: 32px; font-weight: bold;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .quest-badge {
+    background: #d93829; color: #fff; padding: 4px 14px;
+    border-radius: 8px; font-size: 24px; font-weight: 900; white-space: nowrap;
+  }
+  .step-blocks { display: flex; justify-content: center; gap: 22px; margin-top: 6px; }
+  .step-block {
+    width: 74px; height: 74px; border-radius: 12px;
+    border: 4px solid #fff; opacity: 0.4; transform: scale(0.92);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.35);
+  }
+  .step-block.active { opacity: 1; transform: scale(1.08); border-color: #ffd700; }
+  /* 下部 RPG会話ウィンドウ（字幕） */
+  #bottom-ui {
+    position: absolute; bottom: 260px; left: 45px; right: 45px;
+    background: rgba(18, 25, 45, 0.94);
+    border: 6px solid #e2c275; border-radius: 18px;
+    padding: 34px 36px; color: #fff;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+  }
+  #speaker-tag {
+    position: absolute; top: -28px; left: 30px;
+    background: #2e8b57; border: 4px solid #e2c275;
+    padding: 4px 24px; border-radius: 10px;
+    font-size: 28px; font-weight: 900; color: #fff;
+  }
+  #subtitle-text {
+    font-size: 54px; font-weight: 900; line-height: 1.45;
+    text-shadow: 3px 3px 0 #000; min-height: 150px;
+  }
+</style>
+<script src="https://cloudflare.com"></script>
+</head>
+<body>
+  <div id="top-ui">
+    <div class="rpg-row">
+      <div class="rpg-box">
+        <div class="rpg-label">HISTORY FILE</div>
+        <div class="rpg-val" id="era-text">SCENE 1 / 5</div>
+      </div>
+      <div class="rpg-box">
+        <div class="rpg-label">CIVILIZATION</div>
+        <div class="rpg-val" id="civ-lv">Lv.1</div>
+      </div>
+    </div>
+    <div class="quest-box">
+      <span class="quest-badge">QUEST</span>
+      <span id="title-text">歴史の謎を解き明かせ</span>
+    </div>
+    <div class="step-blocks" id="step-blocks"></div>
+  </div>
+
+  <div id="bottom-ui">
+    <div id="speaker-tag">歴史ナビ</div>
+    <div id="subtitle-text"></div>
+  </div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const sceneIdx = parseInt(params.get("scene") || "1", 10);
+const titleStr = params.get("title") || "人類の歴史雑学";
+const subStr = params.get("sub") || "";
+const theme = params.get("theme") || "ancient";
+const action = params.get("action") || "celebrate";
+
+document.getElementById("era-text").textContent = "SCENE " + sceneIdx + " / 5";
+document.getElementById("civ-lv").textContent = "Lv." + sceneIdx;
+document.getElementById("title-text").textContent = titleStr;
+
+const colors = ["#d97742", "#4a90e2", "#50b86c", "#9b59b6", "#f1c40f"];
+const sbContainer = document.getElementById("step-blocks");
+for (let i = 1; i <= 5; i++) {
+  const div = document.createElement("div");
+  div.className = "step-block" + (i === sceneIdx ? " active" : "");
+  div.style.background = colors[i - 1];
+  sbContainer.appendChild(div);
+}
+
+let charCount = 0;
+const subEl = document.getElementById("subtitle-text");
+const typeTimer = setInterval(() => {
+  charCount++;
+  subEl.textContent = subStr.slice(0, charCount);
+  if (charCount >= subStr.length) clearInterval(typeTimer);
+}, 55);
+
+const THEMES = {
+  stone_age: { floor: 0x8b6b4a, wall: 0xc2b280, sky: 0x87ceeb, shirt: 0xa0522d },
+  egypt:     { floor: 0xdcc07a, wall: 0xe8d59e, sky: 0xf4a460, shirt: 0xfaf0e6 },
+  rome:      { floor: 0x9e9e9e, wall: 0xdcdcdc, sky: 0x6ca6cd, shirt: 0xb22222 },
+  medieval:  { floor: 0x556b2f, wall: 0x808080, sky: 0x708090, shirt: 0x2f4f4f },
+  ancient:   { floor: 0x9c7a54, wall: 0xd8cfc4, sky: 0x87ceeb, shirt: 0x2b65ec }
+};
+const th = THEMES[theme] || THEMES.ancient;
+document.body.style.background = "#" + th.sky.toString(16).padStart(6, "0");
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(th.sky);
+const camera = new THREE.PerspectiveCamera(45, 1080 / 1920, 0.1, 100);
+camera.position.set(0, 3.6, 8.2);
+camera.lookAt(0, 1.5, 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(1080, 1920);
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+const dir = new THREE.DirectionalLight(0xffffff, 0.65);
+dir.position.set(5, 10, 7);
+scene.add(dir);
+
+// レゴ風ポッチ付き床ブロック
+const floorGroup = new THREE.Group();
+const baseMat = new THREE.MeshLambertMaterial({ color: th.floor });
+const studGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.14, 16);
+for (let x = -5; x <= 5; x++) {
+  for (let z = -5; z <= 5; z++) {
+    const tile = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.4, 0.98), baseMat);
+    tile.position.set(x, -0.2, z);
+    floorGroup.add(tile);
+    const stud = new THREE.Mesh(studGeo, baseMat);
+    stud.position.set(x, 0.05, z);
+    floorGroup.add(stud);
+  }
+}
+scene.add(floorGroup);
+
+// 背景のブロック壁＋窓
+const wallMat = new THREE.MeshLambertMaterial({ color: th.wall });
+const backWall = new THREE.Mesh(new THREE.BoxGeometry(11, 6, 0.5), wallMat);
+backWall.position.set(0, 3, -4.5);
+scene.add(backWall);
+
+const winFrame = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.2, 0.6), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+winFrame.position.set(-2.2, 3.4, -4.45);
+scene.add(winFrame);
+const winGlass = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.8, 0.65), new THREE.MeshBasicMaterial({ color: 0xb0e2ff }));
+winGlass.position.set(-2.2, 3.4, -4.45);
+scene.add(winGlass);
+
+// 四角い3Dブロックキャラクター
+const charGroup = new THREE.Group();
+const skinMat = new THREE.MeshLambertMaterial({ color: 0xf1c27d });
+const shirtMat = new THREE.MeshLambertMaterial({ color: th.shirt });
+const pantsMat = new THREE.MeshLambertMaterial({ color: 0x1e2b4d });
+const hairMat = new THREE.MeshLambertMaterial({ color: 0x222222 });
+const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
+
+const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.1, 0.55), pantsMat);
+leftLeg.position.set(-0.32, 0.55, 0);
+const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.1, 0.55), pantsMat);
+rightLeg.position.set(0.32, 0.55, 0);
+charGroup.add(leftLeg, rightLeg);
+
+const body = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.3, 0.7), shirtMat);
+body.position.set(0, 1.75, 0);
+charGroup.add(body);
+
+const headGroup = new THREE.Group();
+headGroup.position.set(0, 2.95, 0);
+const head = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.1, 1.15), skinMat);
+const hair = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.35, 1.2), hairMat);
+hair.position.set(0, 0.5, 0);
+const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.05), eyeMat);
+eyeL.position.set(-0.25, 0.05, 0.58);
+const eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.05), eyeMat);
+eyeR.position.set(0.25, 0.05, 0.58);
+headGroup.add(head, hair, eyeL, eyeR);
+charGroup.add(headGroup);
+
+const leftArmPivot = new THREE.Group();
+leftArmPivot.position.set(-0.92, 2.25, 0);
+const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.48, 1.15, 0.48), shirtMat);
+leftArm.position.set(0, -0.45, 0);
+leftArmPivot.add(leftArm);
+
+const rightArmPivot = new THREE.Group();
+rightArmPivot.position.set(0.92, 2.25, 0);
+const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.48, 1.15, 0.48), shirtMat);
+rightArm.position.set(0, -0.45, 0);
+rightArmPivot.add(rightArm);
+charGroup.add(leftArmPivot, rightArmPivot);
+
+// 相棒の緑ブロックロボット
+const botGroup = new THREE.Group();
+const botMat = new THREE.MeshLambertMaterial({ color: 0x43a047 });
+const botBody = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.4, 0.9), botMat);
+botBody.position.set(0, 0.9, 0);
+const botAnt = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.5), botMat);
+botAnt.position.set(0, 1.8, 0);
+const botFace = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.45, 0.05), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+botFace.position.set(0, 1.1, 0.46);
+botGroup.add(botBody, botAnt, botFace);
+botGroup.position.set(-2.3, 0, -0.5);
+scene.add(botGroup);
+
+charGroup.position.set(0.6, 0, 0.4);
+scene.add(charGroup);
+
+let clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+
+  camera.position.x = Math.sin(t * 0.5) * 0.6;
+  camera.position.z = 8.2 - t * 0.15;
+  camera.lookAt(0, 1.6, 0);
+
+  botGroup.position.y = Math.abs(Math.sin(t * 4)) * 0.12;
+  botGroup.rotation.y = 0.3 + Math.sin(t * 2) * 0.15;
+
+  if (action === "celebrate") {
+    leftArmPivot.rotation.z = -2.7 + Math.sin(t * 10) * 0.25;
+    rightArmPivot.rotation.z = 2.7 - Math.sin(t * 10) * 0.25;
+    charGroup.position.y = Math.abs(Math.sin(t * 6)) * 0.35;
+  } else if (action === "walk") {
+    leftArmPivot.rotation.x = Math.sin(t * 8) * 0.7;
+    rightArmPivot.rotation.x = -Math.sin(t * 8) * 0.7;
+    leftLeg.rotation.x = -Math.sin(t * 8) * 0.6;
+    rightLeg.rotation.x = Math.sin(t * 8) * 0.6;
+    charGroup.position.x = -1.2 + (t * 0.6);
+  } else if (action === "work") {
+    rightArmPivot.rotation.x = -1.2 + Math.sin(t * 12) * 0.8;
+    leftArmPivot.rotation.x = -0.5;
+    headGroup.rotation.x = Math.sin(t * 6) * 0.15;
+  } else if (action === "shock") {
+    leftArmPivot.rotation.z = -2.2;
+rightArmPivot.rotation.z = 2.2;
+charGroup.position.y = Math.abs(Math.sin(t * 9)) * 0.5;
+headGroup.rotation.y = Math.sin(t * 14) * 0.25;
+} else {
+rightArmPivot.rotation.z = 2.5 + Math.sin(t * 8) * 0.4;
+charGroup.position.y = Math.abs(Math.sin(t * 4)) * 0.15;
+}
+renderer.render(scene, camera);
+}
+animate();

@@ -21,17 +21,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install FFmpeg & Python libs
+      - name: Install FFmpeg, Chrome, Xvfb & Japanese Fonts
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg xvfb fonts-noto-cjk wget
+          wget -q https://google.com
+          sudo apt-get install -y ./google-chrome-stable_current_amd64.deb
           pip install requests
-      - name: Run Reel Builder & IG Publisher
+      - name: Run 3D Reel Builder & IG Publisher
         env:
           DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python scripts/build_and_post.py
+        run: xvfb-run -s "-screen 0 1080x1920x24" python scripts/build_and_post.py
       - name: Upload preview video (Artifact)
         if: always()
         uses: actions/upload-artifact@v4
