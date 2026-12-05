@@ -1,0 +1,49 @@
+name: Auto Post History Reel
+on:
+  schedule:
+    - cron: '0 11 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'テストプレビューのみ実行（Instagramに投稿しない）'
+        required: true
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg & Python libs
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install requests
+      - name: Run Reel Builder & IG Publisher
+        env:
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/build_and_post.py
+      - name: Upload preview video (Artifact)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-reel
+          path: /tmp/final.mp4
+          retention-days: 3
+      - name: Commit published state
+        if: github.event.inputs.dry_run != 'true'
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add .
+          git diff --cached --quiet || git commit -m "Mark reel as published"
+          git push
