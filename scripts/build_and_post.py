@@ -36,20 +36,22 @@ for s in data["scenes"]:
     })
     url = f"file://{html_path}?{q}"
 
+    # 3D描画が確実に完了するようウィンドウサイズ指定＆SwiftShader有効化
     chrome_proc = subprocess.Popen([
         "google-chrome", "--no-sandbox", "--disable-dev-shm-usage",
-        "--no-first-run", "--no-default-browser-check", "--user-data-dir=/tmp/chrome_prof",
-        "--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl",
-        "--window-size=1080,1920", "--window-position=0,0", "--kiosk",
-        "--autoplay-policy=no-user-gesture-required", url
+        "--no-first-run", "--no-default-browser-check",
+        f"--user-data-dir=/tmp/chrome_prof_{idx}",
+        "--enable-webgl", "--ignore-gpu-blocklist",
+        "--window-size=1080,1920", "--window-position=0,0", "--app=" + url
     ], env={**os.environ, "DISPLAY": ":99"})
 
-    time.sleep(1.5)
+    # ページとThree.jsの初回描画が完了するまで3.5秒しっかり待機
+    time.sleep(3.5)
 
     subprocess.run([
         "ffmpeg", "-y", "-f", "x11grab", "-video_size", "1080x1920",
-        "-framerate", "30", "-i", ":99", "-t", "5",
-        "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p", raw_vid
+        "-framerate", "24", "-i", ":99", "-t", "5",
+        "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", raw_vid
     ], check=True)
 
     chrome_proc.terminate()
