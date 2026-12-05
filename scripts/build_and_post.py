@@ -36,7 +36,7 @@ for s in data["scenes"]:
     })
     url = f"file://{html_path}?{q}"
 
-        chrome_proc = subprocess.Popen([
+    chrome_proc = subprocess.Popen([
         "google-chrome", "--no-sandbox", "--disable-dev-shm-usage",
         "--no-first-run", "--no-default-browser-check", "--user-data-dir=/tmp/chrome_prof",
         "--window-size=1080,1920", "--window-position=0,0", "--kiosk",
