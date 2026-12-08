@@ -1,7 +1,5 @@
 name: Auto Post History Reel
 on:
-  schedule:
-    - cron: '0 11 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
