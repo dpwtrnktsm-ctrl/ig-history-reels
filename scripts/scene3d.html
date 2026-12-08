@@ -259,6 +259,15 @@ function animate() {
 rightArmPivot.rotation.z = 2.2;
 charGroup.position.y = Math.abs(Math.sin(t * 9)) * 0.5;
 headGroup.rotation.y = Math.sin(t * 14) * 0.25;
+} else if (action === "injured") {
+    leftLeg.rotation.x = Math.sin(t * 4) * 0.5;
+    rightLeg.rotation.x = Math.sin(t * 4) * 0.15;
+    charGroup.rotation.z = Math.sin(t * 4) * 0.08;
+    charGroup.position.x = -0.8 + (t * 0.25);
+    charGroup.position.y = Math.abs(Math.sin(t * 4)) * 0.05;
+    headGroup.rotation.x = 0.35;
+    leftArmPivot.rotation.x = Math.sin(t * 4) * 0.3;
+    rightArmPivot.rotation.z = 0.4;
 } else {
 rightArmPivot.rotation.z = 2.5 + Math.sin(t * 8) * 0.4;
 charGroup.position.y = Math.abs(Math.sin(t * 4)) * 0.15;
